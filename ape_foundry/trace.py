@@ -35,7 +35,7 @@ class AnvilTransactionTrace(TransactionTrace):
         except (KeyError, ContractNotFoundError):
             abi = self.root_method_abi
 
-        if output := top_level_call.get("result", {}).get("output"):
+        if output := (top_level_call.get("result") or {}).get("output"):
             return self._ecosystem.decode_returndata(abi, HexBytes(output))
 
         return (None,)

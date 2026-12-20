@@ -196,3 +196,19 @@ def test_extract_custom_error_transaction_given_trace_fails(connected_provider, 
 
     # Show failure was tracked
     assert tracker[0] == to_hex(HexBytes(tx.txn_hash))
+
+
+def test_return_value_handles_null_trace_result(mocker):
+    from ape_foundry.trace import AnvilTransactionTrace
+
+    trace = object.__new__(AnvilTransactionTrace)
+    trace._enriched_calltree = None
+    trace.transaction_hash = "0x" + "00" * 32
+    trace.root_method_abi = None
+    trace.chain_manager = mocker.MagicMock(contracts={})
+    trace.provider = mocker.MagicMock()
+    trace.provider.stream_request.return_value = iter(
+        [{"action": {"to": "0x0", "input": "0x"}, "result": None, "error": "Reverted"}]
+    )
+
+    assert trace.return_value == (None,)

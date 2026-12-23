@@ -19,17 +19,11 @@ if TYPE_CHECKING:
     from ape.api.accounts import AccountAPI
     from ape.api.providers import ProviderAPI
 
-FOUNDRY_SCRIPTS_FOLDER_NAME = "script"
-
 
 class ForgeScriptRunner(ScriptRunnerAPI):
     """
     Runs Foundry scripts (``.s.sol``) through ``forge script`` with Ape's network and account.
     """
-
-    @property
-    def scripts_folder_name(self) -> str:
-        return FOUNDRY_SCRIPTS_FOLDER_NAME
 
     def get_command(self, script_path: Path, name: str) -> click.Command:
         @click.command(

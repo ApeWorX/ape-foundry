@@ -38,6 +38,7 @@ from web3.exceptions import (
     ContractCustomError,
     ContractLogicError as Web3ContractLogicError,
     ExtraDataLengthError,
+    Web3RPCError,
 )
 from web3.gas_strategies.rpc import rpc_gas_price_strategy
 
@@ -406,6 +407,9 @@ class FoundryProvider(SubprocessProvider, Web3Provider, TestProviderAPI):
                 block = self.web3.eth.get_block(block_id)
             except ExtraDataLengthError:
                 return True
+            except Web3RPCError:
+                # Forks of pruned nodes cannot serve the genesis block.
+                return False
             else:
                 return (
                     "proofOfAuthorityData" in block

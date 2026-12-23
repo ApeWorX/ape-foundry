@@ -39,6 +39,18 @@ def test_connect_and_disconnect(disconnected_provider):
     assert disconnected_provider.process is None
 
 
+def test_connect_pruned_genesis_block(disconnected_provider, pruned_genesis_block):
+    disconnected_provider._host = "http://127.0.0.1:8556"
+    try:
+        disconnected_provider.connect()
+        assert disconnected_provider.is_connected
+    finally:
+        disconnected_provider.disconnect()
+
+    requested_blocks = [call.args[1] for call in pruned_genesis_block.call_args_list]
+    assert requested_blocks[:2] == [0, "latest"]
+
+
 def test_gas_price(connected_provider):
     # FoundryNetworkConfig.gas_price defaults to 0; ape-config sets base/priority to 0.
     # Provider returns settings.gas_price (not anvil's historic 1 gwei default).

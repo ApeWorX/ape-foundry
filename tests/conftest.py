@@ -10,6 +10,8 @@ from _pytest.runner import pytest_runtest_makereport as orig_pytest_runtest_make
 from ape.contracts import ContractContainer
 from ape.exceptions import APINotImplementedError, UnknownSnapshotError
 from ethpm_types import ContractType
+from web3.eth import Eth
+from web3.exceptions import Web3RPCError
 
 from ape_foundry import FoundryProvider
 
@@ -260,3 +262,17 @@ def no_anvil_bin(monkeypatch):
     monkeypatch.setenv("PATH", modified_path)
     yield
     monkeypatch.setenv("PATH", original_path)
+
+
+@pytest.fixture
+def pruned_genesis_block(mocker):
+    """The node no longer serves block 0."""
+    get_block = Eth.get_block
+
+    def mock_get_block(eth, block_identifier, *args, **kwargs):
+        if block_identifier == 0:
+            raise Web3RPCError("pruned history unavailable")
+
+        return get_block(eth, block_identifier, *args, **kwargs)
+
+    return mocker.patch.object(Eth, "get_block", autospec=True, side_effect=mock_get_block)
